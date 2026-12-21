@@ -15,7 +15,7 @@ time (vstack -u $(seq -s " " 10 12) $(seq -s " " 14 17) < <(tail +2 $REAL_PATH/.
 	cat <(echo "Unique Email,Number of Records") "$REAL_PATH/tmp" > "$REAL_PATH/.data/duplicate-email.csv")
 	
 printf "$PRINTFMT" "Counting duplicate names and saving to file: "
-time (vstack -d " " 6 8 < <(tail +2 "$REAL_PATH/.data/join-components/contact-join.csv") | 
+time (vstack -d " " 6 7 8 < <(tail +2 "$REAL_PATH/.data/join-components/contact-join.csv") | 
 	sort | uniq -c | sort -rn | sed $'s/^ *//; s/"//g; s/,//g; s/ /\t/' | vstack -F $'\t' -d "," 2 1 > "$REAL_PATH/tmp" && 
 	cat <(echo "Unique Name,Number of Records") "$REAL_PATH/tmp" > "$REAL_PATH/.data/duplicate-name.csv")
 
@@ -24,7 +24,7 @@ time (vlookup -m "$REAL_PATH/.data/duplicate-email.csv" 1 $(seq -s " " 10 12) $(
 	paste -d "," - "$REAL_PATH/tmp" < <(tail +2 "$REAL_PATH/.data/join-components/contact-join.csv") > "$REAL_PATH/.data/counted-contact.1.csv")
 
 printf "$PRINTFMT" "Appending duplicate name information to list: "
-time (vlookup -m "$REAL_PATH/.data/duplicate-name.csv" 1 1 < <(vstack -d " " 6 8 < <(tail +2 "$REAL_PATH/.data/join-components/contact-join.csv") | 
+time (vlookup -m "$REAL_PATH/.data/duplicate-name.csv" 1 1 < <(vstack -d " " 6 7 8 < <(tail +2 "$REAL_PATH/.data/join-components/contact-join.csv") | 
 	sed 's/"//g; s/,//g') > "$REAL_PATH/tmp" && 
 	paste -d "," - "$REAL_PATH/tmp" < "$REAL_PATH/.data/counted-contact.1.csv" |
 	sort -t , -k 1,1 > "$REAL_PATH/.data/counted-contact.2.csv")
@@ -36,7 +36,7 @@ time (vstack -tud "|" $(seq -s " " 10 12) $(seq -s " " 14 17) < "$REAL_PATH/.dat
 	cat <(echo "Email,Max Records") "$REAL_PATH/tmp" > "$REAL_PATH/.data/email-regex.csv")
 
 printf "$PRINTFMT" "Creating name lookup: "
-time (vstack -tud "##" 6 8 < "$REAL_PATH/.data/counted-contact.2.csv" |
+time (vstack -tud "##" 6 7 8 < "$REAL_PATH/.data/counted-contact.2.csv" |
 	paste -d "%" - <(vstack -d "%" 18 19 < "$REAL_PATH/.data/counted-contact.2.csv") |
 	"$REAL_PATH/prepare_name_lookup" > "$REAL_PATH/tmp" &&
 	cat <(echo "Full Name,Max Records") "$REAL_PATH/tmp" > "$REAL_PATH/.data/name-regex.csv")

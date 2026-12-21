@@ -13,7 +13,7 @@ while (<stdin>) {
 	my $max = $email_count > $name_count ? $email_count : $name_count;
 
 	$name_str =~ s/"//g;
-	$name_str =~ s/##/ /;
+	$name_str =~ s/##/ /g;
 	$name_str = qq("$name_str") if $name_str =~ /,/;
 
 	# Skip empty lines with no emails
